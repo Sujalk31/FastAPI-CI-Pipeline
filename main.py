@@ -1,10 +1,10 @@
-from fastapi import FastAPI, HTTPException
+import os
+
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from fastapi import Request
 from pydantic import BaseModel
-import os
 
 APP_NAME = os.getenv("APP_NAME", "Task Manager API")
 
@@ -21,6 +21,7 @@ templates = Jinja2Templates(directory="templates")
 # -----------------------------
 # Data model
 # -----------------------------
+
 
 class TaskCreate(BaseModel):
     title: str
@@ -39,16 +40,8 @@ class Task(BaseModel):
 
 # Temporary in-memory database
 tasks = [
-    {
-        "id": 1,
-        "title": "Learn FastAPI",
-        "completed": False
-    },
-    {
-        "id": 2,
-        "title": "Build Task Manager",
-        "completed": True
-    }
+    {"id": 1, "title": "Learn FastAPI", "completed": False},
+    {"id": 2, "title": "Build Task Manager", "completed": True},
 ]
 
 
@@ -59,16 +52,13 @@ tasks = [
 
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="index.html",
-        context={}
-    )
+    return templates.TemplateResponse(request=request, name="index.html", context={})
 
 
 # -----------------------------
 # API ENDPOINTS
 # -----------------------------
+
 
 # GET - Get all tasks
 @app.get("/tasks")
@@ -84,10 +74,7 @@ def get_task(task_id: int):
         if task["id"] == task_id:
             return task
 
-    raise HTTPException(
-        status_code=404,
-        detail="Task not found"
-    )
+    raise HTTPException(status_code=404, detail="Task not found")
 
 
 # POST - Create a task
@@ -96,11 +83,7 @@ def create_task(task: TaskCreate):
 
     new_id = max([t["id"] for t in tasks], default=0) + 1
 
-    new_task = {
-        "id": new_id,
-        "title": task.title,
-        "completed": False
-    }
+    new_task = {"id": new_id, "title": task.title, "completed": False}
 
     tasks.append(new_task)
 
@@ -112,37 +95,27 @@ def create_task(task: TaskCreate):
 def update_task(task_id: int, task_data: TaskUpdate):
 
     for task in tasks:
-
         if task["id"] == task_id:
-
             task["title"] = task_data.title
             task["completed"] = task_data.completed
 
             return task
 
-    raise HTTPException(
-        status_code=404,
-        detail="Task not found"
-    )
+    raise HTTPException(status_code=404, detail="Task not found")
+
 
 # DELETE - Delete a task
 @app.delete("/tasks/{task_id}")
 def delete_task(task_id: int):
 
     for task in tasks:
-
         if task["id"] == task_id:
-
             tasks.remove(task)
 
-            return {
-                "message": "Task deleted successfully"
-            }
+            return {"message": "Task deleted successfully"}
 
-    raise HTTPException(
-        status_code=404,
-        detail="Task not found"
-    )
+    raise HTTPException(status_code=404, detail="Task not found")
+
 
 @app.get("/health")
 def health_check():
