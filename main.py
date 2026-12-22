@@ -4,9 +4,11 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from fastapi import Request
 from pydantic import BaseModel
+import os
 
+APP_NAME = os.getenv("APP_NAME", "Task Manager API")
 
-app = FastAPI(title="Task Manager API")
+app = FastAPI(title=APP_NAME)
 
 
 # Serve CSS and JavaScript files
@@ -141,3 +143,7 @@ def delete_task(task_id: int):
         status_code=404,
         detail="Task not found"
     )
+
+@app.get("/health")
+def health_check():
+    return {"status": "healthy"}
